@@ -855,9 +855,10 @@ fn first_party_direct_deps() -> io::Result<BTreeSet<String>> {
     }
     let output = command.tool_output();
     let out = output?;
-    Ok(serde_json::from_slice::<Value>(&out.stdout)
-        .map(|meta| collect_dep_names(&meta))
-        .unwrap_or_default())
+    Ok(
+        serde_json::from_slice::<Value>(&out.stdout)
+            .map_or_default(|meta| collect_dep_names(&meta)),
+    )
 }
 
 /// Matches root-relative generated globs, with recursive directory wildcards.
@@ -1352,9 +1353,8 @@ fn resolve_tool_in(
     cargo_home: Option<&OsStr>,
     home: Option<&OsStr>,
 ) -> Option<PathBuf> {
-    let mut directories: Vec<PathBuf> = path
-        .map(|value| env::split_paths(value).collect())
-        .unwrap_or_default();
+    let mut directories: Vec<PathBuf> =
+        path.map_or_default(|value| env::split_paths(value).collect());
     directories.extend(
         cargo_home
             .map(|cargo| PathBuf::from(cargo).join("bin"))
